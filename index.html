@@ -5,287 +5,384 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Pedidos La Esquina</title>
-<meta name="claude:search" content="Página de pedidos de una tienda de abarrotes de ejemplo. El cliente busca productos por pasillo, arma su carrito, elige entrega o recoger y manda el pedido ya ordenado por WhatsApp. Se ve como una app de súper en el celular, con un panel que muestra el mensaje que recibe la tienda. Demo de catálogo en línea, menú digital o tiendita con pedidos por WhatsApp.">
+<meta name="claude:search" content="Sistema de pedidos para tiendas de barrio. El cliente arma su pedido desde el celular y lo manda por WhatsApp; la tienda abre una pantalla de surtido con lista para palomear, avisa faltantes y manda al cliente los avisos de recibido, en camino y entregado con un toque. Incluye minisúper, frutería, carnicería y tortillería de demostración.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Plan: columna de app angosta (como celular) + panel lateral con el WhatsApp que recibe la tienda. Verde mercado + amarillo de rótulo. */
-:root{--bg:#eef2ec;--surface:#fff;--ink:#13201a;--muted:#5a6a60;--line:#dbe3dc;--brand:#0b6a42;--brand-ink:#fff;--pop:#ffd23a;--pop-ink:#2a2100;--bubble:#dff7cf;--ok:#0b6a42;--warn:#a65300;
+/* Plan: columna de app angosta + panel lateral con el problema de ESA tienda. Segunda vista: pantalla de surtido para la tienda. Verde mercado + amarillo de rótulo. */
+:root{--bg:#eef2ec;--surface:#fff;--ink:#13201a;--muted:#5a6a60;--line:#dbe3dc;--brand:#0b6a42;--brand-ink:#fff;--pop:#ffd23a;--pop-ink:#2a2100;--bubble:#dff7cf;--warn:#a65300;--bad:#b3261e;--wa:#1faa59;
  --display:'Bricolage Grotesque','Arial Black',system-ui,sans-serif;--body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1410;--surface:#162019;--ink:#eaf2ec;--muted:#9bada2;--line:#26342b;--brand:#3cc487;--brand-ink:#06150d;--pop:#ffd23a;--pop-ink:#2a2100;--bubble:#1f4a31;--ok:#3cc487;--warn:#ffb057}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1410;--surface:#162019;--ink:#eaf2ec;--muted:#9bada2;--line:#26342b;--brand:#3cc487;--brand-ink:#06150d;--pop:#ffd23a;--pop-ink:#2a2100;--bubble:#1f4a31;--ok:#3cc487;--warn:#ffb057}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1410;--surface:#162019;--ink:#eaf2ec;--muted:#9bada2;--line:#26342b;--brand:#3cc487;--brand-ink:#06150d;--bubble:#1f4a31;--warn:#ffb057;--bad:#ff8f85}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1410;--surface:#162019;--ink:#eaf2ec;--muted:#9bada2;--line:#26342b;--brand:#3cc487;--brand-ink:#06150d;--bubble:#1f4a31;--warn:#ffb057;--bad:#ff8f85}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,400px);gap:40px;justify-content:center;align-items:start;padding:24px 16px 0}
-@media (max-width:900px){.wrap{grid-template-columns:minmax(0,520px);gap:28px;padding:0}}
+[hidden]{display:none!important}
+.wrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,420px);gap:40px;justify-content:center;align-items:start;padding:24px 16px 40px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,540px);gap:28px;padding:0 0 32px}}
+.dsp{font-family:var(--display);font-weight:800;letter-spacing:-.3px;text-wrap:balance}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.f{display:grid;gap:5px}
+.f label{font-size:13px;font-weight:600;color:var(--muted)}
+.f input,.f select,.f textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<!-- ============ APP ============ -->
-<main class="app" id="app">
+<!-- ================= VISTA DEL CLIENTE ================= -->
+<div class="wrap" id="shop">
+<main class="app">
 <style>
-.app{background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:clip;position:relative;min-width:0}
+.app{background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:clip;min-width:0}
 @media (max-width:900px){.app{border-radius:0;border-width:0 0 1px}}
 .demo{background:var(--pop);color:var(--pop-ink);font-size:13px;font-weight:600;text-align:center;padding:6px 12px}
 .head{background:var(--brand);color:var(--brand-ink);padding:22px 20px 20px}
-.head h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;letter-spacing:-.5px;text-wrap:balance}
-.head p{margin-top:6px;font-size:14px;opacity:.9}
+.head h1{font-size:32px;line-height:1.02}
+.head p{margin-top:6px;font-size:14.5px;opacity:.92}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--brand-ink) 16%,transparent);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--pop)}
-.dot.off{background:#ff8f7a}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pop)}.dot.off{background:#ff8f7a}
+.again{margin:14px 16px 0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.again b{display:block}.again span{color:var(--muted);font-size:14px}
+.ghost{border:1.5px solid var(--ink);background:none;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .search{padding:14px 16px 6px;position:sticky;top:0;background:var(--surface);z-index:3}
 .search input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 12px;scrollbar-width:none;position:sticky;top:62px;background:var(--surface);z-index:3;border-bottom:1px solid var(--line)}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .cat[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 16px 110px}
-.sec{grid-column:1/-1;font-family:var(--display);font-weight:800;font-size:21px;margin-top:8px}
-.sec:first-child{margin-top:0}
-.p{border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.pic{aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;font-size:52px;background:hsl(var(--h) 70% 92%)}
-:root[data-theme="dark"] .pic{background:hsl(var(--h) 30% 20%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pic{background:hsl(var(--h) 30% 20%)}}
-.p h3{font-size:15px;font-weight:600;line-height:1.25}
-.p small{color:var(--muted);font-size:13px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
-.price{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.add{border:0;background:var(--brand);color:var(--brand-ink);font-weight:700;border-radius:999px;height:36px;min-width:36px;padding:0 14px;cursor:pointer}
+.list{padding:6px 16px 110px}
+.sec{font-size:20px;margin:18px 0 4px}
+.r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.r .e{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:24px}
+.r h3{font-size:15.5px;font-weight:600;line-height:1.2}
+.r small{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.r small b{color:var(--ink);font-weight:700}
+.add{border:0;background:var(--brand);color:var(--brand-ink);font-weight:700;border-radius:999px;height:36px;padding:0 16px;cursor:pointer}
 .step{display:flex;align-items:center;background:var(--brand);color:var(--brand-ink);border-radius:999px;height:36px}
 .step button{border:0;background:none;color:inherit;width:34px;height:36px;font-size:20px;font-weight:700;cursor:pointer;border-radius:999px}
-.step span{min-width:18px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-.empty{grid-column:1/-1;color:var(--muted);padding:30px 0;text-align:center}
+.step span{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
 .bar{position:sticky;bottom:12px;margin:-90px 12px 12px;z-index:4}
-.bar button{width:100%;border:0;border-radius:18px;background:var(--ink);color:var(--surface);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bar button{width:100%;border:0;border-radius:18px;background:var(--ink);color:var(--surface);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bar button[disabled]{opacity:.55;cursor:default;box-shadow:none}
 </style>
-<div class="demo" id="demoTxt">Tienda de ejemplo. Productos y precios de muestra.</div>
+<div class="demo" id="demoTxt"></div>
 <header class="head">
-  <h1 id="storeName">Abarrotes La Esquina</h1>
-  <p id="storeTag">Tu súper de la colonia, ahora en tu celular.</p>
+  <h1 class="dsp" id="storeName"></h1>
+  <p id="storeTag"></p>
   <div class="facts">
-    <span class="chip"><span class="dot" id="openDot"></span><span id="openTxt">Abierto</span></span>
-    <span class="chip" id="factEta">Entrega en 30 a 45 min</span>
-    <span class="chip" id="factFee">Envío $15</span>
-    <span class="chip" id="factMin">Mínimo $100</span>
+    <span class="chip"><span class="dot" id="openDot"></span><span id="openTxt"></span></span>
+    <span class="chip" id="factEta"></span><span class="chip" id="factFee"></span><span class="chip" id="factMin"></span>
   </div>
 </header>
-<div class="search"><input id="q" type="search" placeholder="Buscar: leche, tortillas, jabón…" aria-label="Buscar productos" autocomplete="off"></div>
-<nav class="cats" id="cats" aria-label="Pasillos"></nav>
-<section class="grid" id="grid" aria-live="polite"></section>
+<div class="card again" id="again" hidden><div><b>¿Lo mismo de la otra vez?</b><span id="againTxt"></span></div><button class="ghost" id="againBtn">Repetir pedido</button></div>
+<div class="search"><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar productos" autocomplete="off"></div>
+<nav class="cats" id="cats" aria-label="Secciones"></nav>
+<section class="list" id="list" aria-live="polite"></section>
 <div class="bar"><button id="openCart" disabled><span id="barL">Tu pedido está vacío</span><span id="barR"></span></button></div>
 </main>
 
-<!-- ============ PANEL DE LA TIENDA ============ -->
 <aside class="side">
 <style>
-.side{display:flex;flex-direction:column;gap:18px;position:sticky;top:24px;min-width:0}
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:24px;min-width:0}
 @media (max-width:900px){.side{position:static;padding:0 16px}}
-.side h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.3px;text-wrap:balance}
-.side p{color:var(--muted);max-width:42ch}
-.phone{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px}
-.phone header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);font-weight:700}
-.ava{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-family:var(--display);font-weight:800}
-.bubble{background:var(--bubble);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:14px;white-space:pre-wrap;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.bubble b{font-weight:700}
-.time{display:block;text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.6px}
+.side h2{font-size:29px;line-height:1.05}
+.side>p{color:var(--muted);max-width:44ch}
 .pts{display:grid;gap:10px;padding:0;list-style:none}
-.pts li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.pts b{display:block}
-.pts span{color:var(--muted);font-size:14.5px}
+.pts li{padding:12px 14px}.pts b{display:block}.pts span{color:var(--muted);font-size:14.5px}
+.phone{padding:14px}
+.phone header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);font-weight:700}
+.ava{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:14px}
+.bubble{background:var(--bubble);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:14px;white-space:pre-wrap;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cta{display:block;text-align:center;text-decoration:none;border:0;width:100%;background:var(--ink);color:var(--surface);font-weight:800;border-radius:16px;padding:15px;cursor:pointer}
+.price{padding:14px;display:grid;gap:4px}.price b{font-family:var(--display);font-size:22px}.price span{color:var(--muted);font-size:14.5px}
 </style>
-<h2>Así le llega el pedido a la tienda</h2>
-<p>Sin app que instalar y sin comisión por pedido. El cliente arma su carrito y la tienda recibe un WhatsApp listo para surtir.</p>
-<div class="phone">
-  <header><span class="ava" id="ava">LE</span><span>WhatsApp de la tienda</span></header>
-  <div class="bubble" id="preview">Agrega productos para ver el mensaje.</div>
-  <span class="time" id="ptime"></span>
+<span class="eyebrow" id="pEye">Para el dueño</span>
+<h2 class="dsp" id="pH"></h2>
+<p id="pP"></p>
+<ul class="pts" id="pPts"></ul>
+<div class="card phone">
+  <header><span class="ava" id="ava"></span><span>Así llega el pedido a su WhatsApp</span></header>
+  <div class="bubble" id="preview"></div>
 </div>
-<ul class="pts">
-  <li><b>Un link y un código QR</b><span>Se pega en la caja, en el grupo del condominio y en Google Maps.</span></li>
-  <li><b>Pedidos claros</b><span>Cantidades, total, dirección, horario y forma de pago en un solo mensaje.</span></li>
-  <li><b>Precios siempre al día</b><span>El catálogo se cambia desde una hoja de cálculo.</span></li>
-</ul>
+<button class="cta" id="seePanel">Ver la pantalla donde la tienda lo surte</button>
+<div class="card price"><b>Una semana de prueba sin costo</b><span>Con sus productos y precios reales. Después $299 al mes, sin comisión por pedido y sin contrato.</span></div>
 </aside>
 </div>
 
-<!-- ============ CARRITO ============ -->
+<!-- ================= CARRITO ================= -->
 <div class="ov" id="ov" hidden>
 <style>
 .ov{position:fixed;inset:0;background:rgba(8,14,11,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.ov[hidden]{display:none}
-.sheet{background:var(--surface);width:min(100%,500px);max-height:92%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px}
-.sheet h2{font-family:var(--display);font-weight:800;font-size:24px}
+.sheet{background:var(--surface);width:min(100%,500px);max-height:94%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px}
+.sheet h2{font-size:24px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .x{border:0;background:var(--bg);width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
-.items{display:grid;gap:10px}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center}
-.it .e{font-size:26px}
-.it .n{font-weight:600;font-size:15px;line-height:1.2}
-.it .n small{display:block;color:var(--muted);font-weight:400}
-.it .t{font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.items{display:grid;gap:12px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.it .n{font-weight:600;font-size:15px;line-height:1.2}.it .n small{display:block;color:var(--muted);font-weight:400}
+.it .t{font-weight:700;font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+.it select{grid-column:1/-1;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
 .seg button{border:0;background:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.f{display:grid;gap:5px}
-.f label{font-size:13px;font-weight:600;color:var(--muted)}
-.f input,.f select,.f textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tot{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
-.tot div{display:flex;justify-content:space-between}
-.tot .big{font-weight:800;font-size:20px;font-family:var(--display)}
+.tot div{display:flex;justify-content:space-between}.tot .big{font-weight:800;font-size:20px;font-family:var(--display)}
 .note{color:var(--warn);font-weight:600;font-size:14px}
-.send{display:block;text-align:center;text-decoration:none;background:#1faa59;color:#fff;font-weight:800;font-size:17px;border-radius:16px;padding:16px}
+.send{display:block;text-align:center;text-decoration:none;background:var(--wa);color:#fff;font-weight:800;font-size:17px;border-radius:16px;padding:16px}
 .send[aria-disabled="true"]{background:var(--line);color:var(--muted);pointer-events:none}
-.copy{border:1.5px solid var(--line);background:none;border-radius:14px;padding:12px;font-weight:700;cursor:pointer}
+.done{text-align:center;display:grid;gap:10px;padding:18px 6px}
+.done .num{font-family:var(--display);font-weight:800;font-size:40px;color:var(--brand)}
+.done p{color:var(--muted)}
 </style>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ct">
-  <div class="top"><h2 id="ct">Tu pedido</h2><button class="x" id="closeCart" aria-label="Cerrar">✕</button></div>
+  <div class="top"><h2 class="dsp" id="ct">Tu pedido</h2><button class="x" id="closeCart" aria-label="Cerrar">✕</button></div>
+  <div id="form" style="display:contents">
   <div class="items" id="items"></div>
-  <div class="seg" role="group" aria-label="Cómo lo quieres">
-    <button id="mEnt" aria-pressed="true">A domicilio</button><button id="mRec" aria-pressed="false">Paso a recoger</button>
-  </div>
+  <div class="seg" role="group" aria-label="Cómo lo quieres"><button id="mEnt" aria-pressed="true">A domicilio</button><button id="mRec" aria-pressed="false">Paso a recoger</button></div>
   <div class="two">
     <div class="f"><label for="when">Horario</label><select id="when"></select></div>
     <div class="f"><label for="pay">Pago</label><select id="pay"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta con terminal</option></select></div>
   </div>
-  <div class="f"><label for="name">Tu nombre</label><input id="name" autocomplete="name" placeholder="Ej. Mariana"></div>
-  <div class="f" id="addrF"><label for="addr">Dirección o casa del condominio</label><input id="addr" autocomplete="street-address" placeholder="Ej. Coto Los Olivos, casa 14"></div>
-  <div class="f"><label for="notes">Nota para la tienda (opcional)</label><textarea id="notes" rows="2" placeholder="Ej. aguacates para hoy, tocar el timbre"></textarea></div>
-  <div class="tot">
-    <div><span>Productos</span><span id="tSub">$0</span></div>
-    <div id="feeRow"><span>Envío</span><span id="tFee">$0</span></div>
-    <div class="big"><span>Total</span><span id="tTot">$0</span></div>
+  <div class="two">
+    <div class="f"><label for="name">Tu nombre</label><input id="name" autocomplete="name" placeholder="Ej. Mariana"></div>
+    <div class="f"><label for="tel">Tu WhatsApp</label><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 dígitos"></div>
   </div>
+  <div class="f" id="addrF"><label for="addr">Dirección y referencias</label><input id="addr" autocomplete="street-address" placeholder="Calle, número, coto o color de la casa"></div>
+  <div class="f"><label for="sub">Si falta algún producto</label><select id="sub"><option>Avísenme y yo decido</option><option>Cámbienlo por algo parecido</option><option>Quítenlo del pedido</option></select></div>
+  <div class="f" id="fixF" hidden><label for="fix">¿Es pedido fijo?</label><select id="fix"><option>Solo hoy</option><option>Todos los días</option><option>Lunes a sábado</option><option>Cada semana, este mismo día</option></select></div>
+  <div class="f"><label for="notes">Nota para la tienda (opcional)</label><textarea id="notes" rows="2"></textarea></div>
+  <div class="tot"><div><span>Productos</span><span id="tSub"></span></div><div id="feeRow"><span>Envío</span><span id="tFee"></span></div><div class="big"><span>Total</span><span id="tTot"></span></div></div>
   <div class="note" id="note" hidden></div>
   <a class="send" id="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
-  <button class="copy" id="copy">Copiar el mensaje</button>
+  </div>
+  <div class="done" id="done" hidden>
+    <span>Pedido enviado</span><span class="num" id="doneNum"></span>
+    <p>La tienda te confirma por WhatsApp con la hora de entrega y te avisa cuando salga.</p>
+    <button class="ghost" id="doneBtn">Listo</button>
+  </div>
+</div>
+</div>
+
+<!-- ================= PANTALLA DE LA TIENDA ================= -->
+<div class="wrap" id="panel" hidden style="grid-template-columns:minmax(0,560px)">
+<style>
+.pn{display:grid;gap:14px;padding:0 16px}
+@media (min-width:901px){.pn{padding:0}}
+.pn h1{font-size:30px;line-height:1.05}
+.meta{padding:14px 16px;display:grid;gap:6px}
+.meta div{display:flex;gap:10px}.meta dt{color:var(--muted);min-width:86px;font-size:14.5px}.meta dd{font-weight:600;overflow-wrap:anywhere}
+.meta a{color:var(--brand);font-weight:700}
+.tag{display:inline-block;background:var(--pop);color:var(--pop-ink);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+.chk{padding:6px 16px}
+.ci{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.ci:last-child{border:0}
+.ci input{width:24px;height:24px;accent-color:var(--brand)}
+.ci b{font-variant-numeric:tabular-nums}.ci small{display:block;color:var(--muted)}
+.ci.out b,.ci.out label{text-decoration:line-through;color:var(--muted)}
+.no{border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.ci.out .no{border-color:var(--bad);color:var(--bad)}
+.prog{font-weight:700;color:var(--brand)}
+.eta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.eta button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.eta button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.acts{display:grid;gap:10px}
+.act{display:grid;gap:2px;text-decoration:none;color:#fff;background:var(--wa);border-radius:16px;padding:14px 16px}
+.act b{font-size:17px}.act span{font-size:14px;opacity:.95;white-space:pre-wrap}
+.act.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.act.warn{background:var(--surface);color:var(--ink);border:1.5px solid var(--bad)}
+.back{color:var(--muted);font-weight:600}
+</style>
+<div class="pn">
+  <span class="eyebrow" style="font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.6px" id="pnStore"></span>
+  <h1 class="dsp" id="pnTitle"></h1>
+  <dl class="card meta" id="pnMeta"></dl>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="dsp" style="font-size:20px">Lista para surtir</h2><span class="prog" id="pnProg"></span></div>
+  <div class="card chk" id="pnList"></div>
+  <div class="card meta"><div><dt>Total</dt><dd id="pnTot" style="font-family:var(--display);font-size:22px"></dd></div></div>
+  <h2 class="dsp" style="font-size:20px">Avisar al cliente</h2>
+  <div class="eta" id="pnEta"><span style="color:var(--muted);font-weight:600">Llega en</span></div>
+  <div class="acts" id="pnActs"></div>
+  <a class="back" id="pnBack" href="#">Volver a la tienda</a>
 </div>
 </div>
 
 <script>
-// ---- Motor multi-tienda: cada negocio es una entrada en TENANTS; el link es index.html#slug ----
+// ===== Catálogos de muestra por giro: [nombre, presentación, precio, sección, emoji, opciones] =====
 const TYPES={
  mini:{cats:['Frutas y verduras','Lácteos y huevo','Tortillas y pan','Abarrotes','Bebidas','Botanas','Limpieza'],items:[
-  ['Aguacate Hass','kg',89,0,'🥑',95],['Jitomate saladet','kg',32,0,'🍅',8],['Plátano Tabasco','kg',26,0,'🍌',50],['Limón sin semilla','kg',38,0,'🍋',70],['Cebolla blanca','kg',29,0,'🧅',35],['Manzana roja','kg',54,0,'🍎',0],
-  ['Leche entera','1 L',29,1,'🥛',205],['Huevo blanco','12 piezas',46,1,'🥚',40],['Queso panela','400 g',79,1,'🧀',48],['Yogur natural','1 kg',52,1,'🥣',190],
-  ['Tortillas de maíz','1 kg',24,2,'🫓',42],['Pan de caja blanco','680 g',48,2,'🍞',30],['Bolillo','pieza',4,2,'🥖',32],
-  ['Arroz','1 kg',34,3,'🍚',200],['Frijol negro','900 g',42,3,'🫘',280],['Aceite vegetal','1 L',49,3,'🫗',55],['Atún en agua','140 g',23,3,'🐟',210],['Pasta espagueti','200 g',12,3,'🍝',45],['Azúcar','1 kg',36,3,'🍬',330],
-  ['Agua natural','garrafón 20 L',48,4,'💧',200],['Refresco de cola','2 L',38,4,'🥤',10],['Jugo de naranja','1 L',35,4,'🧃',28],['Cerveza clara','six 355 ml',115,4,'🍺',45],
-  ['Papas fritas','150 g',45,5,'🥔',45],['Cacahuates enchilados','180 g',32,5,'🥜',20],['Galletas de chocolate','pack 6',28,5,'🍪',25],
-  ['Detergente en polvo','1 kg',44,6,'🧺',215],['Jabón para trastes','750 ml',39,6,'🧽',140],['Papel higiénico','4 rollos',36,6,'🧻',260],['Cloro','1 L',19,6,'🫧',185]]},
+  ['Aguacate Hass','kg',89,0,'🥑',['Para hoy','Para 2 o 3 días']],['Jitomate saladet','kg',32,0,'🍅'],['Plátano Tabasco','kg',26,0,'🍌'],['Limón sin semilla','kg',38,0,'🍋'],['Cebolla blanca','kg',29,0,'🧅'],['Manzana roja','kg',54,0,'🍎'],
+  ['Leche entera','1 L',29,1,'🥛'],['Huevo blanco','12 piezas',46,1,'🥚'],['Queso panela','400 g',79,1,'🧀'],['Yogur natural','1 kg',52,1,'🥣'],
+  ['Tortillas de maíz','1 kg',24,2,'🫓'],['Pan de caja blanco','680 g',48,2,'🍞'],['Bolillo','pieza',4,2,'🥖'],
+  ['Arroz','1 kg',34,3,'🍚'],['Frijol negro','900 g',42,3,'🫘'],['Aceite vegetal','1 L',49,3,'🫗'],['Atún en agua','140 g',23,3,'🐟'],['Pasta espagueti','200 g',12,3,'🍝'],['Azúcar','1 kg',36,3,'🍬'],
+  ['Agua natural','garrafón 20 L',48,4,'💧'],['Refresco de cola','2 L',38,4,'🥤'],['Jugo de naranja','1 L',35,4,'🧃'],['Cerveza clara','six 355 ml',115,4,'🍺'],
+  ['Papas fritas','150 g',45,5,'🥔'],['Cacahuates enchilados','180 g',32,5,'🥜'],['Galletas de chocolate','pack 6',28,5,'🍪'],
+  ['Detergente en polvo','1 kg',44,6,'🧺'],['Jabón para trastes','750 ml',39,6,'🧽'],['Papel higiénico','4 rollos',36,6,'🧻'],['Cloro','1 L',19,6,'🫧']]},
  fruta:{cats:['Frutas','Verduras','Hierbas y chiles','Básicos'],items:[
-  ['Aguacate Hass','kg',89,0,'🥑',95],['Plátano Tabasco','kg',26,0,'🍌',50],['Manzana roja','kg',54,0,'🍎',0],['Naranja para jugo','kg',22,0,'🍊',28],['Mango ataulfo','kg',45,0,'🥭',40],['Fresa','500 g',48,0,'🍓',350],['Piña miel','pieza',42,0,'🍍',55],['Sandía','kg',18,0,'🍉',350],['Uva sin semilla','kg',79,0,'🍇',280],['Limón sin semilla','kg',38,0,'🍋',70],
-  ['Jitomate saladet','kg',32,1,'🍅',8],['Cebolla blanca','kg',29,1,'🧅',35],['Papa blanca','kg',34,1,'🥔',45],['Zanahoria','kg',18,1,'🥕',25],['Lechuga romana','pieza',22,1,'🥬',110],['Brócoli','pieza',28,1,'🥦',130],['Pepino','kg',24,1,'🥒',120],['Elote','pieza',9,1,'🌽',50],
-  ['Chile serrano','250 g',14,2,'🌶️',5],['Cilantro','manojo',8,2,'🌿',125],['Ajo','cabeza',9,2,'🧄',45],
-  ['Huevo blanco','12 piezas',46,3,'🥚',40],['Tortillas de maíz','1 kg',24,3,'🫓',42]]},
+  ['Aguacate Hass','kg',89,0,'🥑',['Para hoy','Para 2 o 3 días','Firme']],['Plátano Tabasco','kg',26,0,'🍌',['Maduro','Verde']],['Manzana roja','kg',54,0,'🍎'],['Naranja para jugo','kg',22,0,'🍊'],['Mango ataulfo','kg',45,0,'🥭',['Para hoy','Para 2 o 3 días']],['Fresa','500 g',48,0,'🍓'],['Piña miel','pieza',42,0,'🍍',['Entera','Pelada y en rodajas']],['Sandía','kg',18,0,'🍉'],['Uva sin semilla','kg',79,0,'🍇'],['Limón sin semilla','kg',38,0,'🍋'],
+  ['Jitomate saladet','kg',32,1,'🍅',['Maduro','Firme']],['Cebolla blanca','kg',29,1,'🧅'],['Papa blanca','kg',34,1,'🥔'],['Zanahoria','kg',18,1,'🥕'],['Lechuga romana','pieza',22,1,'🥬'],['Brócoli','pieza',28,1,'🥦'],['Pepino','kg',24,1,'🥒'],['Elote','pieza',9,1,'🌽'],
+  ['Chile serrano','250 g',14,2,'🌶️'],['Cilantro','manojo',8,2,'🌿'],['Ajo','cabeza',9,2,'🧄'],
+  ['Huevo blanco','12 piezas',46,3,'🥚'],['Tortillas de maíz','1 kg',24,3,'🫓']]},
  carne:{cats:['Res','Cerdo','Pollo','Preparados y más'],items:[
-  ['Bistec de res','kg',219,0,'🥩',0],['Molida de res','kg',169,0,'🥩',5],['Arrachera marinada','kg',329,0,'🥩',12],['Costilla de res','kg',189,0,'🍖',18],
-  ['Chuleta de cerdo','kg',129,1,'🍖',345],['Pierna de cerdo','kg',119,1,'🍖',350],['Costilla de cerdo','kg',139,1,'🍖',355],['Tocino','250 g',69,1,'🥓',10],
-  ['Pechuga de pollo','kg',139,2,'🍗',40],['Pierna y muslo','kg',79,2,'🍗',35],['Pollo entero','kg',64,2,'🍗',45],
-  ['Chorizo','kg',149,3,'🌭',15],['Carne para hamburguesa','4 piezas',89,3,'🍔',30],['Chicharrón','250 g',75,3,'🥓',35],['Tortillas de maíz','1 kg',24,3,'🫓',42],['Carbón','3 kg',69,3,'🔥',20],['Salsa macha','250 g',65,3,'🌶️',5]]},
+  ['Bistec de res','kg',219,0,'🥩',['Delgado','Normal','Grueso']],['Molida de res','kg',169,0,'🥩',['Una pasada','Dos pasadas']],['Arrachera marinada','kg',329,0,'🥩',['Entera','En tiras']],['Costilla de res','kg',189,0,'🍖',['Para asar','Para caldo']],
+  ['Chuleta de cerdo','kg',129,1,'🍖',['Natural','Ahumada']],['Pierna de cerdo','kg',119,1,'🍖',['En trozo','En bistec','Molida']],['Costilla de cerdo','kg',139,1,'🍖'],['Tocino','250 g',69,1,'🥓'],
+  ['Pechuga de pollo','kg',139,2,'🍗',['Entera','Fileteada','En cubos','Molida']],['Pierna y muslo','kg',79,2,'🍗',['Con piel','Sin piel']],['Pollo entero','kg',64,2,'🍗',['Entero','En piezas']],
+  ['Chorizo','kg',149,3,'🌭'],['Carne para hamburguesa','4 piezas',89,3,'🍔'],['Chicharrón','250 g',75,3,'🥓'],['Tortillas de maíz','1 kg',24,3,'🫓'],['Carbón','3 kg',69,3,'🔥'],['Salsa macha','250 g',65,3,'🌶️']]},
  tortilla:{cats:['Tortillas y masa','Antojitos','Complementos'],items:[
-  ['Tortilla de maíz','kg',24,0,'🫓',42],['Tortilla taquera','kg',28,0,'🫓',38],['Tortilla de maíz azul','kg',38,0,'🫓',230],['Masa de maíz','kg',20,0,'🌽',50],
-  ['Tostadas','paquete 25',28,1,'🥙',35],['Totopos','250 g',30,1,'🔺',40],['Sopes','10 piezas',32,1,'🫓',30],['Gorditas','10 piezas',35,1,'🥟',45],['Tamales','pieza',22,1,'🫔',55],
-  ['Frijoles refritos','500 g',38,2,'🫘',280],['Salsa roja','250 ml',30,2,'🌶️',5],['Queso fresco','400 g',72,2,'🧀',48],['Crema','450 ml',42,2,'🥛',205]]}
+  ['Tortilla de maíz','kg',24,0,'🫓',['Caliente al entregar','Fría para recalentar']],['Tortilla taquera','kg',28,0,'🫓'],['Tortilla de maíz azul','kg',38,0,'🫓'],['Masa de maíz','kg',20,0,'🌽'],
+  ['Tostadas','paquete 25',28,1,'🥙'],['Totopos','250 g',30,1,'🔺'],['Sopes','10 piezas',32,1,'🫓'],['Gorditas','10 piezas',35,1,'🥟'],['Tamales','pieza',22,1,'🫔'],
+  ['Frijoles refritos','500 g',38,2,'🫘'],['Salsa roja','250 ml',30,2,'🌶️'],['Queso fresco','400 g',72,2,'🧀'],['Crema','450 ml',42,2,'🥛']]}
 };
+// ===== Tiendas. Cada una con SU problema (pitch) y sus reglas =====
 const TENANTS={
- 'la-esquina':{name:'Abarrotes La Esquina',type:'mini',tag:'Tu súper de la colonia, ahora en tu celular.',open:7,close:22,fee:15,min:100,eta:'30 a 45 min',sample:'Tienda de ejemplo. Productos y precios de muestra.'},
- 'minisuper-maya':{name:'Minisuper Maya',type:'mini',tag:'Jardines Vallarta. Pide desde tu celular y te lo llevamos.',open:8,close:20,fee:15,min:100,eta:'30 a 45 min'},
- 'luvi':{name:'Cremería y Minisúper LUVI',type:'mini',tag:'Chapalita Sur. Tu pedido completo y sin errores.',open:7,close:21,fee:15,min:100,eta:'30 a 45 min'},
- 'frutas-victoria':{name:'Frutas y Verduras Victoria',type:'fruta',tag:'Fruta y verdura fresca, pedida en dos minutos.',open:8,close:18,fee:20,min:150,eta:'45 a 60 min'},
- 'carniceria-zapopan':{name:'Carnicería Zapopan',type:'carne',tag:'Tus cortes de siempre, pedidos sin llamar.',open:7,close:15,fee:25,min:200,eta:'45 a 60 min'},
- 'la-zapopana':{name:'Carnicería la Zapopana',type:'carne',tag:'Jardines del Valle. Entrega a domicilio desde $200.',open:7,close:15,fee:0,min:200,eta:'45 a 60 min'},
- 'grano-de-oro':{name:'Molino y Tortillería El Grano de Oro',type:'tortilla',tag:'Tortilla recién hecha, con entrega programada.',open:6,close:18,fee:15,min:80,eta:'30 a 45 min'}
+ 'la-esquina':{name:'Abarrotes La Esquina',type:'mini',tag:'Tu súper de la colonia, ahora en tu celular.',open:7,close:22,fee:15,min:100,eta:'30 a 45 min',sample:'Tienda de ejemplo. Productos y precios de muestra.',
+  pitch:['Pedidos completos, surtidos sin errores y con el cliente avisado','El cliente arma su pedido solo. La tienda lo surte con una lista y le avisa con un toque.',[['Lista para palomear','Nada se queda fuera de la bolsa.'],['Faltantes resueltos antes de salir','El cliente decide si se cambia o se quita.'],['Avisos en un toque','Recibido, en camino y entregado.']]]},
+ 'minisuper-maya':{name:'Minisuper Maya',type:'mini',tag:'Jardines Vallarta. Pide en dos minutos y te avisamos cuando salga.',open:8,close:20,fee:15,min:100,eta:'30 a 45 min',place:'ChIJwR7aququKIQRo-JOXCCfKaI',
+  pitch:['Que ningún cliente tenga que preguntar si ya salió su pedido','Quien pide a domicilio quiere saber dos cosas: que lo recibieron y cuándo llega. Aquí la tienda contesta las dos con un toque, sin escribir.',[['Hora de entrega por escrito','Al confirmar, el cliente recibe el rango exacto en que llega.'],['Aviso de que ya va en camino','Un botón. El repartidor sale y el cliente lo sabe.'],['Más reseñas buenas','Al entregar, el cliente recibe el link para calificarlos en Google.']]]},
+ 'luvi':{name:'Cremería y Minisúper LUVI',type:'mini',tag:'Chapalita Sur. Tu pedido completo, con las cantidades que tú escribes.',open:7,close:21,fee:15,min:100,eta:'30 a 45 min',place:'ChIJAQxVw7ytKIQRJ2u0JX6mnrg',
+  pitch:['Pedidos que salen completos y con las cantidades correctas','Cuando el pedido se dicta por teléfono, se pierde algo en el camino. Aquí las cantidades las escribe el cliente y quien surte va palomeando.',[['Nadie toma el pedido de oído','Llega escrito, con cantidades y presentación.'],['Lista para palomear al surtir','Se ve cuántos productos faltan por meter a la bolsa.'],['Si algo no hay, se avisa antes','El cliente recibe el faltante y el nuevo total antes de que salga.']]]},
+ 'frutas-victoria':{name:'Frutas y Verduras Victoria',type:'fruta',tag:'Fruta y verdura fresca, pedida sin llamar.',open:8,close:18,fee:20,min:150,eta:'45 a 60 min',half:1,place:'ChIJLeHdNq-xKIQRHTUozuHJOY0',
+  pitch:['Pedidos sin llamada y sin faltantes de sorpresa','El cliente pide aunque la línea esté ocupada o nadie pueda contestar. Y si no hay un producto, se entera antes de pagar, con el total corregido.',[['Pide por medios kilos','Y dice si la fruta es para hoy o para la semana.'],['El teléfono deja de ser el cuello de botella','Los pedidos entran solos por WhatsApp, ya ordenados.'],['Faltante avisado, total corregido','Nada de cobrar lo que no llegó.']]]},
+ 'carniceria-zapopan':{name:'Carnicería Zapopan',type:'carne',tag:'Tus cortes como los pides, a la hora que te decimos.',open:7,close:15,fee:25,min:200,eta:'45 a 60 min',half:1,place:'ChIJrw6U54CuKIQRN-XM5hoyga0',
+  pitch:['El corte como lo pidió, en la dirección correcta, a la hora prometida','En carnicería el error sale caro: un corte mal hecho o una entrega a otra casa es producto perdido. Aquí cada corte lleva su indicación y la dirección la escribe el cliente.',[['Grosor y preparación por corte','Delgado o grueso, una o dos pasadas, entero o en piezas.'],['Dirección escrita por el cliente','Con referencias y botón para abrirla en Maps.'],['Hora comprometida','El cliente recibe el rango de entrega al confirmar.']]]},
+ 'la-zapopana':{name:'Carnicería la Zapopana',type:'carne',tag:'Jardines del Valle. Entrega a domicilio desde $200.',open:7,close:15,fee:0,min:200,eta:'45 a 60 min',half:1,place:'ChIJjXOPUlyvKIQRM4hHXPQqWIo',
+  pitch:['Sus entregas desde $200, ordenadas en una sola pantalla','Ya reparten y sus clientes lo valoran. Esto les quita el trabajo de tomar pedidos por mensaje y revisar si alcanzan el mínimo.',[['El mínimo se revisa solo','La página no deja mandar un pedido de menos de $200.'],['Cortes con su indicación','Sin ir y venir de mensajes para aclarar.'],['Cierre a las 3','Después de la hora, el pedido se agenda para mañana.']]]},
+ 'grano-de-oro':{name:'Molino y Tortillería El Grano de Oro',type:'tortilla',tag:'Tortilla recién hecha, con tu pedido fijo siempre a tiempo.',open:6,close:18,fee:15,min:80,eta:'30 a 45 min',fixed:1,place:'ChIJyUI0reCxKIQRF1UdTDmsm9U',
+  pitch:['Que el pedido fijo de cada taquería nunca se olvide','Una taquería sin tortilla a tiempo pierde la noche. Aquí el pedido fijo queda escrito, con días y hora, y repetirlo es un toque.',[['Pedido fijo por días','Todos los días, de lunes a sábado o cada semana.'],['Repetir pedido en un toque','El cliente de siempre no vuelve a escribir nada.'],['Aviso de salida','La taquería sabe que su tortilla ya va en camino.']]]}
 };
-const SLUG=TENANTS[location.hash.slice(1)]?location.hash.slice(1):'la-esquina';
+const $=id=>document.getElementById(id),money=n=>'$'+Math.round(n).toLocaleString('es-MX'),esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>{try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}};
+const H=location.hash.slice(1);
+const ORDER=H.startsWith('surtir.')?dec(H.slice(7)):null;
+const SLUG=ORDER&&TENANTS[ORDER.s]?ORDER.s:(TENANTS[H]?H:'la-esquina');
 const STORE=Object.assign({whatsapp:'',sample:'Demostración. Productos y precios de muestra, se cambian por los reales.'},TENANTS[SLUG]);
 const CATS=TYPES[STORE.type].cats;
-const P=TYPES[STORE.type].items.map((a,i)=>({id:'p'+i,name:a[0],unit:a[1],price:a[2],cat:a[3],emoji:a[4],hue:a[5]}));
+const P=TYPES[STORE.type].items.map((a,i)=>({i,name:a[0],unit:a[1],price:a[2],cat:a[3],emoji:a[4],opts:a[5]||null,step:(a[1]==='kg'&&STORE.half)?.5:1}));
+const qty=(p,q)=>p.unit==='kg'?`${q} kg`:`${q} ×`;
+const line=(p,q,o)=>`${qty(p,q)} ${p.name}${p.unit==='kg'?'':' ('+p.unit+')'}${o!=null&&p.opts?' · '+p.opts[o]:''}`;
+const BASE=location.origin+location.pathname;
+window.addEventListener('hashchange',()=>location.reload());
+document.title=(ORDER?'Surtir pedido · ':'Pedidos ')+STORE.name;
 
-const $=id=>document.getElementById(id), money=n=>'$'+n.toLocaleString('es-MX');
-let cart={},cat=-1,query='',mode='ent';
-try{cart=JSON.parse(localStorage.getItem('cart.'+SLUG)||'{}')||{}}catch(e){cart={}}
-const save=()=>{try{localStorage.setItem('cart.'+SLUG,JSON.stringify(cart))}catch(e){}};
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-
+// ================= CLIENTE =================
+let cart={},opt={},cat=-1,query='',mode='ent',last=null;
+const LS=k=>'m.'+SLUG+'.'+k;
+try{cart=JSON.parse(localStorage.getItem(LS('cart'))||'{}')||{};opt=JSON.parse(localStorage.getItem(LS('opt'))||'{}')||{};last=JSON.parse(localStorage.getItem(LS('last'))||'null')}catch(e){}
+const save=()=>{try{localStorage.setItem(LS('cart'),JSON.stringify(cart));localStorage.setItem(LS('opt'),JSON.stringify(opt))}catch(e){}};
 function head(){
-  $('storeName').textContent=STORE.name;document.title='Pedidos '+STORE.name;$('demoTxt').textContent=STORE.sample;$('ava').textContent=STORE.name.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,'').split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('');$('factFee').hidden=false;$('storeTag').textContent=STORE.tag;
+  $('storeName').textContent=STORE.name;$('storeTag').textContent=STORE.tag;$('demoTxt').textContent=STORE.sample;
   const h=new Date().getHours(),open=h>=STORE.open&&h<STORE.close;
-  $('openDot').classList.toggle('off',!open);
-  $('openTxt').textContent=open?`Abierto hasta las ${STORE.close}:00`:`Cerrado. Abre a las ${STORE.open}:00`;
+  $('openDot').classList.toggle('off',!open);$('openTxt').textContent=open?`Abierto hasta las ${STORE.close}:00`:`Cerrado. Abre a las ${STORE.open}:00`;
   $('factEta').textContent='Entrega en '+STORE.eta;$('factFee').textContent=STORE.fee?'Envío '+money(STORE.fee):'Envío gratis';$('factMin').textContent='Mínimo '+money(STORE.min);
-  const w=$('when'),now=new Date().getHours();let o=open?'<option>Lo antes posible</option>':'';
-  for(let t=Math.max(now+1,STORE.open);t<STORE.close;t++)o+=`<option>Hoy de ${t}:00 a ${t+1}:00</option>`;
-  o+=`<option>Mañana a primera hora (${STORE.open}:00 a ${STORE.open+2}:00)</option>`;w.innerHTML=o;
+  let o=open?'<option>Lo antes posible</option>':'';
+  for(let t=Math.max(h+1,STORE.open);t<STORE.close;t++)o+=`<option>Hoy de ${t}:00 a ${t+1}:00</option>`;
+  for(let t=STORE.open;t<Math.min(STORE.open+4,STORE.close);t+=2)o+=`<option>Mañana de ${t}:00 a ${t+2}:00</option>`;
+  $('when').innerHTML=o;$('fixF').hidden=!STORE.fixed;
+  const [ph,pp,pts]=STORE.pitch;$('pH').textContent=ph;$('pP').textContent=pp;$('pEye').textContent='Para '+STORE.name;
+  $('pPts').innerHTML=pts.map(x=>`<li class="card"><b>${x[0]}</b><span>${x[1]}</span></li>`).join('');
+  $('ava').textContent=STORE.name.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,'').split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+  if(last&&last.i&&last.i.length){$('again').hidden=false;$('againTxt').textContent=last.i.length+(last.i.length===1?' producto':' productos')+' de tu último pedido'}
 }
-function cats(){
-  $('cats').innerHTML=['Todo',...CATS].map((c,i)=>`<button class="cat" data-c="${i-1}" aria-pressed="${cat===i-1}">${c}</button>`).join('');
-}
-function ctl(p){const q=cart[p.id]||0;
-  return q?`<div class="step"><button data-a="-" data-id="${p.id}" aria-label="Quitar uno de ${p.name}">−</button><span>${q}</span><button data-a="+" data-id="${p.id}" aria-label="Agregar otro de ${p.name}">+</button></div>`
-          :`<button class="add" data-a="+" data-id="${p.id}" aria-label="Agregar ${p.name}">Agregar</button>`}
-function grid(){
-  const nq=norm(query);let html='';
-  const list=P.filter(p=>(cat<0||p.cat===cat)&&(!nq||norm(p.name).includes(nq)));
-  let last=-1;
-  for(const p of list){if(p.cat!==last){last=p.cat;html+=`<h2 class="sec">${CATS[p.cat]}</h2>`}
-    html+=`<article class="p"><div class="pic" style="--h:${p.hue}">${p.emoji}</div><h3>${p.name}</h3><small>${p.unit}</small><div class="row"><span class="price">${money(p.price)}</span><span data-ctl="${p.id}">${ctl(p)}</span></div></article>`}
-  $('grid').innerHTML=html||`<p class="empty">No encontramos “${query.replace(/[<>&]/g,'')}”. Escríbelo en la nota del pedido y la tienda te confirma.</p>`;
-}
-const lines=()=>P.filter(p=>cart[p.id]).map(p=>({p,q:cart[p.id],t:cart[p.id]*p.price}));
-function totals(){const l=lines(),sub=l.reduce((s,x)=>s+x.t,0),n=l.reduce((s,x)=>s+x.q,0),fee=mode==='ent'&&n?STORE.fee:0;return{l,sub,n,fee,tot:sub+fee}}
-function message(){const {l,sub,fee,tot}=totals();if(!l.length)return'';
-  let m=`*Pedido nuevo · ${STORE.name}*\n\n`;
-  m+=l.map(x=>`${x.q} × ${x.p.name} (${x.p.unit}) · ${money(x.t)}`).join('\n');
-  m+=`\n\nProductos: ${money(sub)}`+(fee?`\nEnvío: ${money(fee)}`:'')+`\n*Total: ${money(tot)}*\n`;
-  m+=`\n${mode==='ent'?'A domicilio':'Paso a recoger'} · ${$('when').value}`;
-  if($('name').value.trim())m+=`\nNombre: ${$('name').value.trim()}`;
-  if(mode==='ent'&&$('addr').value.trim())m+=`\nDirección: ${$('addr').value.trim()}`;
-  m+=`\nPago: ${$('pay').value}`;
-  if($('notes').value.trim())m+=`\nNota: ${$('notes').value.trim()}`;
+function cats(){$('cats').innerHTML=['Todo',...CATS].map((c,i)=>`<button class="cat" data-c="${i-1}" aria-pressed="${cat===i-1}">${c}</button>`).join('')}
+function ctl(p){const q=cart[p.i]||0;
+  return q?`<div class="step"><button data-a="-" data-id="${p.i}" aria-label="Menos ${p.name}">−</button><span>${q}</span><button data-a="+" data-id="${p.i}" aria-label="Más ${p.name}">+</button></div>`:`<button class="add" data-a="+" data-id="${p.i}" aria-label="Agregar ${p.name}">Agregar</button>`}
+function list(){
+  const nq=norm(query);let html='',lastC=-1;
+  for(const p of P.filter(p=>(cat<0||p.cat===cat)&&(!nq||norm(p.name).includes(nq)))){
+    if(p.cat!==lastC){lastC=p.cat;html+=`<h2 class="sec dsp">${CATS[p.cat]}</h2>`}
+    html+=`<article class="r"><span class="e">${p.emoji}</span><div><h3>${p.name}</h3><small><b>${money(p.price)}</b> · ${p.unit==='kg'?'por kg':p.unit}${p.opts?' · a tu gusto':''}</small></div><span data-ctl="${p.i}">${ctl(p)}</span></article>`}
+  $('list').innerHTML=html||`<p class="empty">No encontramos “${esc(query)}”. Escríbelo en la nota del pedido y la tienda te confirma.</p>`}
+const lines=()=>P.filter(p=>cart[p.i]).map(p=>({p,q:cart[p.i],o:p.opts?(opt[p.i]||0):null,t:cart[p.i]*p.price}));
+function totals(){const l=lines(),sub=l.reduce((s,x)=>s+x.t,0),fee=mode==='ent'&&l.length?STORE.fee:0;return{l,sub,fee,tot:sub+fee}}
+function order(num){const {l}=totals();return{n:num,s:SLUG,c:$('name').value.trim(),t:$('tel').value.replace(/\D/g,'').slice(-10),a:$('addr').value.trim(),m:mode,w:$('when').value,p:$('pay').value,o:$('notes').value.trim(),f:$('sub').value,x:STORE.fixed?$('fix').value:'',i:l.map(x=>[x.p.i,x.q,x.o])}}
+let NUM=STORE.name[0].toUpperCase()+'-'+String(Date.now()%10000).padStart(4,'0');
+function message(withLink){const {l,sub,fee,tot}=totals();if(!l.length)return'';const o=order(NUM);
+  let m=`*Pedido ${NUM} · ${STORE.name}*\n\n`+l.map(x=>`${line(x.p,x.q,x.o)} · ${money(x.t)}`).join('\n');
+  m+=`\n\nProductos: ${money(sub)}`+(fee?`\nEnvío: ${money(fee)}`:'')+`\n*Total: ${money(tot)}*\n\n${mode==='ent'?'A domicilio':'Paso a recoger'} · ${o.w}`;
+  if(o.x&&o.x!=='Solo hoy')m+=`\n*Pedido fijo: ${o.x}*`;
+  if(o.c)m+=`\nCliente: ${o.c}`+(o.t?` · ${o.t}`:'');
+  if(mode==='ent'&&o.a)m+=`\nDirección: ${o.a}`;
+  m+=`\nPago: ${o.p}\nSi falta algo: ${o.f}`;if(o.o)m+=`\nNota: ${o.o}`;
+  if(withLink)m+=`\n\nSurtir y avisar al cliente:\n${BASE}#surtir.${enc(o)}`;
   return m}
 function sync(){
-  const {l,sub,n,fee,tot}=totals();
+  const {l,sub,fee,tot}=totals(),n=l.length;
   $('openCart').disabled=!n;$('barL').textContent=n?`${n} ${n===1?'producto':'productos'} · Ver pedido`:'Tu pedido está vacío';$('barR').textContent=n?money(sub):'';
-  $('items').innerHTML=l.map(x=>`<div class="it"><span class="e">${x.p.emoji}</span><span class="n">${x.p.name}<small>${x.p.unit} · ${money(x.p.price)}</small></span><span data-ctl="${x.p.id}">${ctl(x.p)}</span><span class="t">${money(x.t)}</span></div>`).join('')||'<p class="empty">Aún no agregas nada.</p>';
-  $('tSub').textContent=money(sub);$('tFee').textContent=money(fee);$('feeRow').hidden=mode!=='ent';$('tTot').textContent=money(tot);
+  $('items').innerHTML=l.map(x=>`<div class="it"><span class="n">${x.p.name}<small>${money(x.p.price)} ${x.p.unit==='kg'?'por kg':'· '+x.p.unit}</small></span><span data-ctl="${x.p.i}">${ctl(x.p)}</span><span class="t">${money(x.t)}</span>${x.p.opts?`<select data-opt="${x.p.i}" aria-label="Cómo quieres ${x.p.name}">${x.p.opts.map((s,k)=>`<option value="${k}"${k===x.o?' selected':''}>${s}</option>`).join('')}</select>`:''}</div>`).join('')||'<p class="empty">Aún no agregas nada.</p>';
+  $('tSub').textContent=money(sub);$('tFee').textContent=fee?money(fee):'Gratis';$('feeRow').hidden=mode!=='ent';$('tTot').textContent=money(tot);
   $('addrF').hidden=mode!=='ent';$('mEnt').setAttribute('aria-pressed',mode==='ent');$('mRec').setAttribute('aria-pressed',mode!=='ent');
-  let why='';
+  const tel=$('tel').value.replace(/\D/g,'');let why='';
   if(!n)why='Agrega al menos un producto.';
   else if(mode==='ent'&&sub<STORE.min)why=`Te faltan ${money(STORE.min-sub)} para el mínimo de entrega. También puedes pasar a recoger.`;
-  else if(!$('name').value.trim())why='Escribe tu nombre para que la tienda sepa de quién es.';
+  else if(!$('name').value.trim())why='Escribe tu nombre.';
+  else if(tel.length<10)why='Escribe tu WhatsApp a 10 dígitos para que la tienda te avise de tu pedido.';
   else if(mode==='ent'&&!$('addr').value.trim())why='Falta la dirección de entrega.';
   $('note').hidden=!why;$('note').textContent=why;
-  const msg=message(),s=$('send');s.setAttribute('aria-disabled',why?'true':'false');
-  s.href=why?'#':`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(msg)}`;
-  $('preview').innerHTML=msg?msg.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])).replace(/\*(.+?)\*/g,'<b>$1</b>'):'Agrega productos para ver el mensaje.';
-  $('ptime').textContent=msg?new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'';
+  const s=$('send');s.setAttribute('aria-disabled',why?'true':'false');s.href=why?'#':`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message(true))}`;
+  const msg=message(false);$('preview').innerHTML=msg?esc(msg).replace(/\*(.+?)\*/g,'<b>$1</b>'):'Agregue un par de productos a la izquierda y aquí verá el pedido tal como le llegaría.';
 }
-function bump(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];save();
-  const p=P.find(x=>x.id===id);document.querySelectorAll(`[data-ctl="${id}"]`).forEach(e=>e.innerHTML=ctl(p));sync()}
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(b){bump(b.dataset.id,b.dataset.a==='+'?1:-1);return}
-  const c=e.target.closest('.cat');if(c){cat=+c.dataset.c;cats();grid()}
-});
-$('q').addEventListener('input',e=>{query=e.target.value.trim();grid()});
-const show=v=>{$('ov').hidden=!v;if(v)$('closeCart').focus();else $('openCart').focus()};
-$('openCart').onclick=()=>show(true);$('closeCart').onclick=()=>show(false);
-$('ov').addEventListener('click',e=>{if(e.target===$('ov'))show(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)show(false)});
-$('mEnt').onclick=()=>{mode='ent';sync()};$('mRec').onclick=()=>{mode='rec';sync()};
-['when','pay','name','addr','notes'].forEach(i=>$(i).addEventListener('input',sync));
-$('send').addEventListener('click',e=>{if($('send').getAttribute('aria-disabled')==='true')e.preventDefault()});
-$('copy').onclick=async()=>{const m=message();if(!m)return;try{await navigator.clipboard.writeText(m.replace(/\*/g,'*'));$('copy').textContent='Mensaje copiado'}catch(e){$('copy').textContent='No se pudo copiar. Selecciónalo del panel.'}
-  setTimeout(()=>$('copy').textContent='Copiar el mensaje',2200)};
-head();cats();grid();sync();
-window.addEventListener('hashchange',()=>location.reload());
+function bump(id,d){const p=P[id];cart[id]=Math.max(0,(cart[id]||0)+d*p.step);if(!cart[id])delete cart[id];save();
+  document.querySelectorAll(`.list [data-ctl="${id}"]`).forEach(e=>e.innerHTML=ctl(p));sync()}
+function initShop(){
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){bump(+b.dataset.id,b.dataset.a==='+'?1:-1);return}
+    const c=e.target.closest('.cat');if(c){cat=+c.dataset.c;cats();list()}});
+  document.addEventListener('change',e=>{const s=e.target.closest('[data-opt]');if(s){opt[s.dataset.opt]=+s.value;save();sync()}});
+  $('q').addEventListener('input',e=>{query=e.target.value.trim();list()});
+  const show=v=>{$('ov').hidden=!v;if(v){$('form').style.display='contents';$('done').hidden=true;$('closeCart').focus()}};
+  $('openCart').onclick=()=>show(true);$('closeCart').onclick=()=>show(false);$('doneBtn').onclick=()=>show(false);
+  $('ov').addEventListener('click',e=>{if(e.target===$('ov'))show(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)show(false)});
+  $('mEnt').onclick=()=>{mode='ent';sync()};$('mRec').onclick=()=>{mode='rec';sync()};
+  ['when','pay','name','tel','addr','notes','sub','fix'].forEach(i=>$(i).addEventListener('input',sync));
+  $('send').addEventListener('click',e=>{if($('send').getAttribute('aria-disabled')==='true'){e.preventDefault();return}
+    try{localStorage.setItem(LS('last'),JSON.stringify(order(NUM)))}catch(_){}
+    $('doneNum').textContent=NUM;$('form').style.display='none';$('done').hidden=false;
+    cart={};save();NUM=STORE.name[0].toUpperCase()+'-'+String(Date.now()%10000).padStart(4,'0');list();setTimeout(sync,50)});
+  $('againBtn').onclick=()=>{cart={};opt={};for(const [i,q,o] of last.i){if(P[i]){cart[i]=q;if(o!=null)opt[i]=o}}
+    $('name').value=last.c||'';$('tel').value=last.t||'';$('addr').value=last.a||'';save();list();sync();show(true)};
+  $('seePanel').onclick=()=>{let o=order(NUM);if(!o.i.length)o.i=[[0,1,P[0].opts?0:null],[1,1,P[1].opts?0:null],[6,2,P[6]&&P[6].opts?0:null],[8,1,P[8]&&P[8].opts?0:null]].filter(x=>P[x[0]]);
+    if(!o.c)o.c='Mariana';if(!o.a&&o.m==='ent')o.a='Av. de ejemplo 123, casa blanca con portón negro';location.hash='surtir.'+enc(o)};
+  head();cats();list();sync();
+}
+
+// ================= TIENDA =================
+function initPanel(){
+  $('shop').hidden=true;$('panel').hidden=false;const o=ORDER;
+  const items=o.i.map(([i,q,op])=>({p:P[i],q,o:op})).filter(x=>x.p);let okSet=new Set(),outSet=new Set(),eta=30;
+  $('pnStore').textContent=STORE.name+' · pantalla de la tienda';$('pnTitle').textContent='Pedido '+o.n;$('pnBack').href='#'+SLUG;
+  const addr=o.m==='ent'&&o.a?`${esc(o.a)}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.a+', Guadalajara, Jalisco')}">Abrir en Maps</a>`:'Pasa a recoger';
+  $('pnMeta').innerHTML=[['Cliente',esc(o.c||'Sin nombre')+(o.t?' · '+esc(o.t):'')],['Entrega',addr],['Horario',esc(o.w)+(o.x&&o.x!=='Solo hoy'?` <span class="tag">Pedido fijo: ${esc(o.x)}</span>`:'')],['Pago',esc(o.p)],['Si falta algo',esc(o.f)],...(o.o?[['Nota',esc(o.o)]]:[])].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  $('pnEta').insertAdjacentHTML('beforeend',[20,30,45,60].map(m=>`<button data-eta="${m}" aria-pressed="${m===eta}">${m} min</button>`).join(''));
+  const hhmm=d=>`${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${d.getHours()<12?'am':'pm'}`;const asap=/^Lo antes/.test(o.w);$('pnEta').hidden=!asap;
+  const wa=t=>`https://wa.me/${o.t?'52'+o.t:''}?text=${encodeURIComponent(t)}`;
+  function draw(){
+    $('pnList').innerHTML=items.map((x,k)=>`<div class="ci${outSet.has(k)?' out':''}"><input type="checkbox" id="ck${k}" data-k="${k}"${okSet.has(k)?' checked':''}${outSet.has(k)?' disabled':''}><label for="ck${k}"><b>${line(x.p,x.q,x.o)}</b><small>${money(x.q*x.p.price)}</small></label><button class="no" data-out="${k}">${outSet.has(k)?'Sí hay':'No hay'}</button></div>`).join('');
+    const live=items.filter((x,k)=>!outSet.has(k)),sub=live.reduce((s,x)=>s+x.q*x.p.price,0),fee=o.m==='ent'&&live.length?STORE.fee:0,tot=sub+fee;
+    $('pnProg').textContent=`${okSet.size} de ${live.length} en la bolsa`;$('pnTot').textContent=money(tot)+(fee?` (incluye ${money(fee)} de envío)`:'');
+    const now=new Date(),a=new Date(now.getTime()+eta*6e4),b=new Date(now.getTime()+(eta+10)*6e4),who=o.c?o.c.split(' ')[0]:'';
+    const outs=items.filter((x,k)=>outSet.has(k)).map(x=>x.p.name);
+    const m1=`Hola${who?' '+who:''}, recibimos tu pedido ${o.n} en ${STORE.name}. Total: ${money(tot)}. ${!asap?(o.m==='ent'?`Te llega ${o.w.toLowerCase()}.`:`Puedes pasar por él ${o.w.toLowerCase()}.`):(o.m==='ent'?`Te llega entre ${hhmm(a)} y ${hhmm(b)}.`:`Puedes pasar por él a partir de las ${hhmm(a)}.`)}`;
+    const m2=`Hola${who?' '+who:''}, de tu pedido ${o.n} hoy no tenemos: ${outs.join(', ')}. ¿Lo cambiamos por algo parecido o lo quitamos? Sin eso tu total queda en ${money(tot)}.`;
+    const m3=`Tu pedido ${o.n} ya va en camino. ${o.p==='Efectivo'?`Ten listos ${money(tot)} en efectivo.`:`Total: ${money(tot)}, pago con ${o.p.toLowerCase()}.`}`;
+    const m4=`Pedido ${o.n} entregado. Gracias por tu compra en ${STORE.name}.`+(STORE.place?` Si te atendimos bien, nos ayudas mucho con tu reseña: https://search.google.com/local/writereview?placeid=${STORE.place}`:'');
+    $('pnActs').innerHTML=(outs.length?`<a class="act warn" target="_blank" rel="noopener" href="${wa(m2)}"><b>Avisar faltante</b><span>${esc(m2)}</span></a>`:'')+
+      `<a class="act" target="_blank" rel="noopener" href="${wa(m1)}"><b>1. Confirmar pedido y hora</b><span>${esc(m1)}</span></a>`+
+      `<a class="act alt" target="_blank" rel="noopener" href="${wa(m3)}"><b>2. Ya va en camino</b><span>${esc(m3)}</span></a>`+
+      `<a class="act alt" target="_blank" rel="noopener" href="${wa(m4)}"><b>3. Entregado</b><span>${esc(m4)}</span></a>`;
+  }
+  $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-out]');if(b){const k=+b.dataset.out;outSet.has(k)?outSet.delete(k):(outSet.add(k),okSet.delete(k));draw();return}
+    const t=e.target.closest('[data-eta]');if(t){eta=+t.dataset.eta;document.querySelectorAll('[data-eta]').forEach(x=>x.setAttribute('aria-pressed',x===t));draw()}});
+  $('panel').addEventListener('change',e=>{const c=e.target.closest('[data-k]');if(c){c.checked?okSet.add(+c.dataset.k):okSet.delete(+c.dataset.k);draw()}});
+  draw();
+}
+ORDER?initPanel():initShop();
 </script>
 </body>
 </html>
