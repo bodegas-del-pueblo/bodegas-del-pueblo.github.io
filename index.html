@@ -87,8 +87,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1e9e55;margin-right:6px}.dot.off{background:#d98a00}
 .again{margin-left:auto;border:0;background:none;color:var(--accent);font-weight:600;text-decoration:underline;padding:0}
 </style>
-<div class="w"><span><i class="dot" id="openDot"></i><b id="openTxt"></b></span><span>Entrega en <b id="fEta"></b></span><span>Envío <b id="fFee"></b></span><span>Pedido mínimo <b id="fMin"></b></span><button class="again" id="againBtn" hidden>Repetir mi último pedido</button></div>
+<div class="w"><span><i class="dot" id="openDot"></i><b id="openTxt"></b></span><span>Entrega en <b id="fEta"></b></span><span>Envío <b id="fFee"></b></span><span>Pedido mínimo <b id="fMin"></b></span><span class="minp" id="minTxt" hidden></span><button class="again" id="againBtn" hidden>Repetir mi último pedido</button></div>
 </div>
+<div class="prom"><style>
+.prom{background:color-mix(in srgb,var(--accent) 9%,#fff);border-bottom:1px solid color-mix(in srgb,var(--accent) 22%,#fff);color:var(--accent-d);font-weight:600}
+.prom .w{padding-top:11px;padding-bottom:11px;display:flex;gap:10px;align-items:center}
+.minp{font-weight:600}.minp.ok{color:var(--accent)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--accent)}
+</style><div class="w"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg><span id="promise"></span></div></div>
 
 <!-- ===== Productos ===== -->
 <main class="w" id="list" aria-live="polite">
@@ -186,7 +192,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <div class="f"><label for="when">Horario</label><select id="when"></select></div>
       <div class="f"><label for="pay">Forma de pago</label><select id="pay"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta con terminal</option></select></div>
     </div>
-    <div class="f" id="addrF"><label for="addr">Dirección de entrega</label><input id="addr" autocomplete="street-address" placeholder="Calle, número, colonia y referencias"></div>
+    <div class="f" id="addrF"><label for="addr">Dirección de entrega</label><input id="addr" autocomplete="street-address" placeholder="Calle, número y colonia"></div>
+    <div class="f" id="refF"><label for="refs">Referencias para encontrar tu casa</label><input id="refs" placeholder="Entre qué calles, color de la casa, coto y número interior"></div>
     <div class="two">
       <div class="f"><label for="name">Nombre</label><input id="name" autocomplete="name"></div>
       <div class="f"><label for="tel">WhatsApp</label><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 dígitos"></div>
@@ -195,6 +202,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="f" id="fixF" hidden><label for="fix">Pedido fijo</label><select id="fix"><option>Solo hoy</option><option>Todos los días</option><option>Lunes a sábado</option><option>Cada semana, este mismo día</option></select></div>
     <div class="f"><label for="notes">Comentarios (opcional)</label><textarea id="notes" rows="2"></textarea></div>
     <div class="sum"><div><span>Productos</span><span id="tSub"></span></div><div id="feeRow"><span>Envío</span><span id="tFee"></span></div><div class="big"><span>Total</span><span id="tTot"></span></div></div>
+    <label class="chk" id="revF" hidden><input type="checkbox" id="rev">Ya revisé productos y cantidades</label>
     <p class="note" id="note" hidden></p>
     <a class="send" id="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
   </div>
@@ -287,13 +295,13 @@ const TYPES={
 };
 // ===== Tiendas =====
 const TENANTS={
- 'la-esquina':{name:'Abarrotes La Esquina',type:'mini',tag:'Tu súper de la colonia',open:7,close:22,fee:15,min:100,eta:'30 a 45 min',sample:'Tienda de ejemplo. Productos y precios de muestra.'},
- 'minisuper-maya':{name:'Minisuper Maya',type:'mini',tag:'Jardines Vallarta, Zapopan',open:8,close:20,fee:15,min:100,eta:'30 a 45 min',place:'ChIJwR7aququKIQRo-JOXCCfKaI'},
- 'luvi':{name:'Cremería y Minisúper LUVI',type:'mini',tag:'Chapalita Sur, Zapopan',open:7,close:21,fee:15,min:100,eta:'30 a 45 min',place:'ChIJAQxVw7ytKIQRJ2u0JX6mnrg'},
- 'frutas-victoria':{name:'Frutas y Verduras Victoria',type:'fruta',tag:'Fruta y verdura fresca a domicilio',open:8,close:18,fee:20,min:150,eta:'45 a 60 min',half:1,place:'ChIJLeHdNq-xKIQRHTUozuHJOY0'},
- 'carniceria-zapopan':{name:'Carnicería Zapopan',type:'carne',tag:'Cortes frescos a domicilio',open:7,close:15,fee:25,min:200,eta:'45 a 60 min',half:1,place:'ChIJrw6U54CuKIQRN-XM5hoyga0'},
- 'la-zapopana':{name:'Carnicería la Zapopana',type:'carne',tag:'Jardines del Valle, Zapopan',open:7,close:15,fee:0,min:200,eta:'45 a 60 min',half:1,place:'ChIJjXOPUlyvKIQRM4hHXPQqWIo'},
- 'grano-de-oro':{name:'El Grano de Oro',type:'tortilla',tag:'Molino y tortillería',open:6,close:18,fee:15,min:80,eta:'30 a 45 min',fixed:1,place:'ChIJyUI0reCxKIQRF1UdTDmsm9U'}
+ 'la-esquina':{name:'Abarrotes La Esquina',type:'mini',tag:'Tu súper de la colonia',open:7,close:22,fee:15,min:100,eta:'30 a 45 min',sample:'Tienda de ejemplo. Productos y precios de muestra.',promise:'Te confirmamos tu pedido por WhatsApp y te avisamos cuando salga.'},
+ 'minisuper-maya':{name:'Minisuper Maya',type:'mini',tag:'Jardines Vallarta, Zapopan',open:8,close:20,fee:15,min:100,eta:'30 a 45 min',place:'ChIJwR7aququKIQRo-JOXCCfKaI',need:'saber si su pedido ya salió y a qué hora llega',promise:'Te confirmamos la hora de entrega por WhatsApp y te avisamos en cuanto tu pedido salga de la tienda.'},
+ 'luvi':{name:'Cremería y Minisúper LUVI',type:'mini',tag:'Chapalita Sur, Zapopan',open:7,close:21,fee:15,min:100,eta:'30 a 45 min',place:'ChIJAQxVw7ytKIQRJ2u0JX6mnrg',review:1,need:'que su pedido llegue completo y con las cantidades correctas',promise:'Tú escribes qué quieres y cuánto. Surtimos con tu lista en mano y, si algo falta, te avisamos antes de salir.'},
+ 'frutas-victoria':{name:'Frutas y Verduras Victoria',type:'fruta',tag:'Fruta y verdura fresca a domicilio',open:8,close:18,fee:20,min:150,eta:'45 a 60 min',half:1,place:'ChIJLeHdNq-xKIQRHTUozuHJOY0',review:1,days:[1,2,3,4,5],need:'poder pedir sin estar llamando y que no falten productos',promise:'Pide a cualquier hora, sin llamar. Si algo falta, te avisamos antes de cobrarte y ajustamos tu total.'},
+ 'carniceria-zapopan':{name:'Carnicería Zapopan',type:'carne',tag:'Cortes frescos a domicilio',open:7,close:15,fee:25,min:200,eta:'45 a 60 min',half:1,place:'ChIJrw6U54CuKIQRN-XM5hoyga0',refs:1,need:'que su pedido llegue a tiempo y a la dirección correcta',promise:'Eliges tu horario de entrega, nos dejas tus referencias y te confirmamos la hora por escrito.'},
+ 'la-zapopana':{name:'Carnicería la Zapopana',type:'carne',tag:'Jardines del Valle, Zapopan',open:7,close:15,fee:0,min:200,eta:'45 a 60 min',half:1,place:'ChIJjXOPUlyvKIQRM4hHXPQqWIo',days:[1,2,3,4,5,6],need:'pedir a domicilio de forma más fácil',promise:'Envío a domicilio gratis en pedidos desde $200. Elige cada corte a tu gusto y te confirmamos la hora.'},
+ 'grano-de-oro':{name:'El Grano de Oro',type:'tortilla',tag:'Molino y tortillería',open:6,close:18,fee:15,min:80,eta:'30 a 45 min',fixed:1,place:'ChIJyUI0reCxKIQRF1UdTDmsm9U',need:'que su pedido de siempre no se olvide',promise:'¿Tienes taquería o negocio? Deja tu pedido fijo una sola vez: eliges días y hora, y te avisamos cuando salga.'}
 };
 const $=id=>document.getElementById(id),money=n=>'$'+Math.round(n).toLocaleString('es-MX'),esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -321,14 +329,15 @@ try{cart=JSON.parse(localStorage.getItem(LS('cart'))||'{}')||{};opt=JSON.parse(l
 for(const k in cart)if(!P[k])delete cart[k];
 const save=()=>{try{localStorage.setItem(LS('cart'),JSON.stringify(cart));localStorage.setItem(LS('opt'),JSON.stringify(opt))}catch(e){}};
 function head(){
-  $('storeName').textContent=STORE.name;$('storeTag').textContent=STORE.tag;$('demoTxt').textContent=STORE.sample;$('mark').textContent=INI;$('home').href='#'+SLUG;
-  const h=new Date().getHours(),open=h>=STORE.open&&h<STORE.close;
-  $('openDot').classList.toggle('off',!open);$('openTxt').textContent=open?`Abierto hasta las ${STORE.close}:00`:`Abre a las ${STORE.open}:00`;
+  $('storeName').textContent=STORE.name;$('storeTag').textContent=STORE.tag;$('demoTxt').textContent=STORE.need?`Demostración para ${STORE.name}, hecha a partir de lo que piden sus clientes en Google: ${STORE.need}.`:STORE.sample;$('promise').textContent=STORE.promise;if(STORE.fixed)$('items').after($('fixF'));$('mark').textContent=INI;$('home').href='#'+SLUG;
+  const now=new Date(),h=now.getHours(),DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],isOpenDay=d=>!STORE.days||STORE.days.includes(d),today=isOpenDay(now.getDay()),open=today&&h>=STORE.open&&h<STORE.close;
+  let nx=1;while(!isOpenDay((now.getDay()+nx)%7))nx++;const nxName=nx===1?'Mañana':'El '+DN[(now.getDay()+nx)%7];
+  $('openDot').classList.toggle('off',!open);$('openTxt').textContent=open?`Abierto hasta las ${STORE.close}:00`:(today&&h<STORE.open?`Abre a las ${STORE.open}:00`:`Abre ${nxName.toLowerCase()} a las ${STORE.open}:00`);
   $('fEta').textContent=STORE.eta;$('fFee').textContent=STORE.fee?money(STORE.fee):'gratis';$('fMin').textContent=money(STORE.min);
   $('ftName').textContent=STORE.name;$('ftHours').textContent=`Abierto de ${STORE.open}:00 a ${STORE.close}:00`;
   let o=open?'<option>Lo antes posible</option>':'';
-  for(let t=Math.max(h+1,STORE.open);t<STORE.close;t++)o+=`<option>Hoy de ${t}:00 a ${t+1}:00</option>`;
-  for(let t=STORE.open;t<Math.min(STORE.open+4,STORE.close);t+=2)o+=`<option>Mañana de ${t}:00 a ${t+2}:00</option>`;
+  if(today)for(let t=Math.max(h+1,STORE.open);t<STORE.close;t++)o+=`<option>Hoy de ${t}:00 a ${t+1}:00</option>`;
+  for(let t=STORE.open;t<Math.min(STORE.open+6,STORE.close);t+=2)o+=`<option>${nxName} de ${t}:00 a ${t+2}:00</option>`;
   $('when').innerHTML=o;$('fixF').hidden=!STORE.fixed;
   $('againBtn').hidden=!(last&&last.i&&last.i.length);
   $('credits').innerHTML='Fotos de Wikimedia Commons, bajo licencias libres. '+[...new Set(P.map(p=>p.ph))].map(k=>`<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(PH[k])}">${esc(PH[k].replace(/\.[a-zA-Z]+$/,''))}</a>`).join(' · ');
@@ -347,7 +356,7 @@ function list(){
   if(keep)$('list').prepend(keep)}
 const lines=()=>P.filter(p=>cart[p.i]).map(p=>({p,q:cart[p.i],o:p.opts?(opt[p.i]||0):null,t:cart[p.i]*p.price}));
 function totals(){const l=lines(),sub=l.reduce((s,x)=>s+x.t,0),fee=mode==='ent'&&l.length?STORE.fee:0;return{l,sub,fee,tot:sub+fee}}
-function order(num){const {l}=totals();return{n:num,s:SLUG,c:$('name').value.trim(),t:$('tel').value.replace(/\D/g,'').slice(-10),a:$('addr').value.trim(),m:mode,w:$('when').value,p:$('pay').value,o:$('notes').value.trim(),f:$('sub').value,x:STORE.fixed?$('fix').value:'',i:l.map(x=>[x.p.i,x.q,x.o])}}
+function order(num){const {l}=totals();return{n:num,s:SLUG,c:$('name').value.trim(),t:$('tel').value.replace(/\D/g,'').slice(-10),a:$('addr').value.trim(),r:$('refs').value.trim(),m:mode,w:$('when').value,p:$('pay').value,o:$('notes').value.trim(),f:$('sub').value,x:STORE.fixed?$('fix').value:'',i:l.map(x=>[x.p.i,x.q,x.o])}}
 const newNum=()=>STORE.name.replace(/^El |^La /,'')[0].toUpperCase()+'-'+String(Date.now()%10000).padStart(4,'0');
 let NUM=newNum();
 function message(){const {l,sub,fee,tot}=totals();if(!l.length)return'';const o=order(NUM);
@@ -355,7 +364,7 @@ function message(){const {l,sub,fee,tot}=totals();if(!l.length)return'';const o=
   m+=`\n\nProductos: ${money(sub)}`+(fee?`\nEnvío: ${money(fee)}`:'')+`\n*Total: ${money(tot)}*\n\n${mode==='ent'?'A domicilio':'Paso a recoger'} · ${o.w}`;
   if(o.x&&o.x!=='Solo hoy')m+=`\n*Pedido fijo: ${o.x}*`;
   if(o.c)m+=`\nCliente: ${o.c}`+(o.t?` · ${o.t}`:'');
-  if(mode==='ent'&&o.a)m+=`\nDirección: ${o.a}`;
+  if(mode==='ent'&&o.a)m+=`\nDirección: ${o.a}`+(o.r?`\nReferencias: ${o.r}`:'');
   m+=`\nPago: ${o.p}\nSi falta algo: ${o.f}`;if(o.o)m+=`\nComentarios: ${o.o}`;
   return m+`\n\nSurtir y avisar al cliente:\n${BASE}#surtir.${enc(o)}`}
 function sync(){
@@ -363,13 +372,15 @@ function sync(){
   $('barN').textContent=n;$('barR').textContent=money(sub);$('mbar').hidden=!n;$('mbarL').textContent=`Ver pedido (${n})`;$('mbarR').textContent=money(sub);
   $('items').innerHTML=l.map(x=>`<div class="it"><div class="ph">${img(x.p,120)}</div><div><b>${x.p.name}</b><small>${money(x.t)}</small></div><span data-ctl="${x.p.i}">${ctl(x.p)}</span>${x.p.opts?`<select data-opt="${x.p.i}" aria-label="Cómo quieres ${x.p.name}">${x.p.opts.map((s,k)=>`<option value="${k}"${k===x.o?' selected':''}>${s}</option>`).join('')}</select>`:''}</div>`).join('')||'<p class="empty">Tu pedido está vacío.</p>';
   $('tSub').textContent=money(sub);$('tFee').textContent=fee?money(fee):'Gratis';$('feeRow').hidden=mode!=='ent';$('tTot').textContent=money(tot);
-  $('addrF').hidden=mode!=='ent';$('mEnt').setAttribute('aria-pressed',mode==='ent');$('mRec').setAttribute('aria-pressed',mode!=='ent');
+  $('addrF').hidden=$('refF').hidden=mode!=='ent';$('revF').hidden=!STORE.review||!n;const mt=$('minTxt');mt.hidden=!n;mt.classList.toggle('ok',sub>=STORE.min);mt.textContent=sub>=STORE.min?'Ya alcanzaste el pedido mínimo':`Te faltan ${money(STORE.min-sub)} para el mínimo a domicilio`;$('mEnt').setAttribute('aria-pressed',mode==='ent');$('mRec').setAttribute('aria-pressed',mode!=='ent');
   const tel=$('tel').value.replace(/\D/g,'');let why='';
   if(!n)why='Agrega al menos un producto.';
   else if(mode==='ent'&&sub<STORE.min)why=`Te faltan ${money(STORE.min-sub)} para el pedido mínimo a domicilio. También puedes pasar a recoger.`;
   else if(mode==='ent'&&!$('addr').value.trim())why='Falta la dirección de entrega.';
+  else if(mode==='ent'&&STORE.refs&&!$('refs').value.trim())why='Agrega referencias para que el repartidor llegue a la primera.';
   else if(!$('name').value.trim())why='Escribe tu nombre.';
   else if(tel.length<10)why='Escribe tu WhatsApp a 10 dígitos para que la tienda te avise de tu pedido.';
+  if(!why&&STORE.review&&!$('rev').checked)why='Revisa tus productos y cantidades, y marca la casilla.';
   $('note').hidden=!why;$('note').textContent=why;
   const s=$('send');s.setAttribute('aria-disabled',why?'true':'false');s.href=why?'#':`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message())}`;
 }
@@ -385,13 +396,13 @@ function initShop(){
   $('ov').addEventListener('click',e=>{if(e.target===$('ov'))show(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
   $('mEnt').onclick=()=>{mode='ent';sync()};$('mRec').onclick=()=>{mode='rec';sync()};
-  ['when','pay','name','tel','addr','notes','sub','fix'].forEach(i=>$(i).addEventListener('input',sync));
+  ['when','pay','name','tel','addr','refs','rev','notes','sub','fix'].forEach(i=>$(i).addEventListener('input',sync));
   $('send').addEventListener('click',e=>{if($('send').getAttribute('aria-disabled')==='true'){e.preventDefault();return}
     try{localStorage.setItem(LS('last'),JSON.stringify(order(NUM)))}catch(_){}
     $('doneNum').textContent=NUM;$('form').style.display='none';$('done').hidden=false;
     cart={};save();NUM=newNum();list();setTimeout(sync,50)});
   $('againBtn').onclick=()=>{cart={};opt={};for(const [i,q,o] of last.i){if(P[i]){cart[i]=q;if(o!=null)opt[i]=o}}
-    $('name').value=last.c||'';$('tel').value=last.t||'';$('addr').value=last.a||'';save();list();sync();show(true)};
+    $('name').value=last.c||'';$('tel').value=last.t||'';$('addr').value=last.a||'';$('refs').value=last.r||'';save();list();sync();show(true)};
   $('seePanel').onclick=()=>{let o=order(NUM);if(!o.i.length)o.i=[0,1,6,8].filter(i=>P[i]).map(i=>[i,i===6?2:1,P[i].opts?0:null]);
     if(!o.c)o.c='Mariana';if(!o.a&&o.m==='ent')o.a='Av. de ejemplo 123, casa blanca con portón negro';location.hash='surtir.'+enc(o)};
   head();cats();list();sync();
@@ -402,7 +413,7 @@ function initPanel(){
   $('shop').hidden=true;$('panel').hidden=false;const o=ORDER;
   const items=o.i.map(([i,q,op])=>({p:P[i],q,o:op})).filter(x=>x.p);let okSet=new Set(),outSet=new Set(),eta=30,stage=0;
   $('pnStore').textContent=STORE.name;$('pnTitle').textContent='Pedido '+o.n;$('pnBack').href='#'+SLUG;
-  const addr=o.m==='ent'&&o.a?`${esc(o.a)}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.a+', Guadalajara, Jalisco')}">Abrir en Maps</a>`:'Pasa a recoger';
+  const addr=o.m==='ent'&&o.a?`${esc(o.a)}${o.r?'<br>'+esc(o.r):''}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.a+', Guadalajara, Jalisco')}">Abrir en Maps</a>`:'Pasa a recoger';
   $('pnMeta').innerHTML=[['Cliente',esc(o.c||'Sin nombre')+(o.t?'<br>'+esc(o.t):'')],['Entrega',addr],['Horario',esc(o.w)+(o.x&&o.x!=='Solo hoy'?` <span class="tag">Pedido fijo: ${esc(o.x)}</span>`:'')],['Pago',esc(o.p)],['Si falta algo',esc(o.f)],...(o.o?[['Comentarios',esc(o.o)]]:[])].map(r=>`<div class="kv"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
   const hhmm=d=>`${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${d.getHours()<12?'am':'pm'}`;const asap=/^Lo antes/.test(o.w);$('pnEta').hidden=!asap;
   $('pnEta').insertAdjacentHTML('beforeend',[20,30,45,60].map(m=>`<button data-eta="${m}" aria-pressed="${m===eta}">${m} min</button>`).join(''));
