@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javier Ureña González</title>
+<meta name="description" content="Finance student at Tecnológico de Monterrey who builds small business projects with AI tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--chalk:#FAFAF6;--ink:#15211A;--soft:#55635A;--line:#D5DBD4;--field:#1E5B39;--pylon:#E8601A}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--chalk);color:var(--ink);font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;font-size:1.0625rem;line-height:1.55}
+.wrap{max-width:60rem;margin-inline:auto;padding-inline:1.5rem}
+a{color:var(--field);text-underline-offset:.2em}
+a:hover{color:var(--pylon)}
+a:focus-visible{outline:3px solid var(--pylon);outline-offset:3px;border-radius:2px}
+header{padding-block:5.5rem 3.5rem}
+h1{font-size:clamp(2.7rem,8.5vw,6rem);line-height:.95;font-weight:700;letter-spacing:-.035em;max-width:12ch}
+.lede{margin-top:1.75rem;font-size:clamp(1.15rem,2.2vw,1.4rem);line-height:1.4;max-width:34rem}
+.links{margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;font-weight:500}
+.drive{background:var(--field);color:var(--chalk);padding-block:2.75rem 3rem}
+.drive h2{font-size:1rem;font-weight:500;opacity:.85}
+.drive ol{list-style:none;padding:0;margin-top:1.75rem;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--chalk)}
+.drive li{position:relative;padding:1.4rem 1rem 0 0}
+.drive li::before{content:"";position:absolute;left:0;top:-2px;width:2px;height:1.1rem;background:var(--chalk)}
+.drive li:last-child::before{background:var(--pylon);width:6px;height:1.4rem}
+.drive time{display:block;font-size:.9rem;opacity:.8}
+.drive strong{display:block;font-size:1.2rem;font-weight:700;line-height:1.2;margin-top:.15rem}
+main section{padding-top:4rem}
+h2{font-size:1.75rem;font-weight:700;letter-spacing:-.02em}
+.proj{display:grid;grid-template-columns:15rem 1fr;gap:.5rem 2.5rem;padding:1.75rem 0;border-bottom:1px solid var(--line)}
+.proj:first-of-type{margin-top:1rem;border-top:1px solid var(--line)}
+.proj h3{font-size:1.3rem;font-weight:700;line-height:1.2}
+.proj .role{color:var(--soft);font-size:.95rem;margin-top:.25rem}
+.proj p{max-width:36rem}
+.proj p+p{margin-top:.6rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:1rem}
+.cols p{max-width:28rem}
+.cols p+p{margin-top:.6rem}
+.cols h3{font-size:1.1rem;font-weight:700;margin-bottom:.35rem}
+footer{margin-top:4.5rem;border-top:1px solid var(--line);padding-block:2rem 3rem;color:var(--soft);font-size:.95rem}
+footer p+p{margin-top:.3rem}
+@media (max-width:44rem){
+ header{padding-block:3.5rem 2.5rem}
+ .drive ol{grid-template-columns:1fr;border-top:0;border-left:2px solid var(--chalk)}
+ .drive li{padding:0 0 1.4rem 1.25rem}
+ .drive li::before{left:-2px;top:.55rem;width:.9rem;height:2px}
+ .drive li:last-child::before{width:1.1rem;height:6px}
+ .proj,.cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Javier Ureña González</h1>
+  <p class="lede">I study Finance at Tecnológico de Monterrey in Guadalajara. Outside class I build small business projects with AI tools and try them on real stores and real users.</p>
+  <p class="links">
+    <a href="mailto:javier.glz0912@gmail.com">javier.glz0912@gmail.com</a>
+    <a href="https://www.linkedin.com/in/javierurenag">LinkedIn</a>
+    <a href="https://bodegas-del-pueblo.github.io/">Bodegas del Pueblo demo</a>
+  </p>
+</header>
+
+<div class="drive">
+  <div class="wrap">
+    <h2>My first semester, in order</h2>
+    <ol>
+      <li><time>2026</time><strong>Started Finance at Tec de Monterrey</strong></li>
+      <li><time>October 2026</time><strong>ProScouting and Lista para Brillar</strong></li>
+      <li><time>Fall 2026</time><strong>Griyo consulting project</strong></li>
+      <li><time>December 2026</time><strong>Bodegas del Pueblo prototype</strong></li>
+    </ol>
+  </div>
+</div>
+
+<main class="wrap">
+  <section>
+    <h2>Projects</h2>
+
+    <div class="proj">
+      <div><h3>Bodegas del Pueblo</h3><p class="role">Founder. Prototype stage.</p></div>
+      <div>
+        <p>Online ordering pages for neighborhood stores in Guadalajara. A customer browses the catalog, fills a cart and the order reaches the store by WhatsApp.</p>
+        <p>I read the Google Maps reviews of six local stores and adapted each demo to what that store's customers complain about most. Built with AI coding tools. <a href="https://bodegas-del-pueblo.github.io/">See the live demo</a>.</p>
+      </div>
+    </div>
+
+    <div class="proj">
+      <div><h3>ProScouting</h3><p class="role">Founder. Concept stage.</p></div>
+      <div>
+        <p>An app idea that uses AI to turn full-game footage into 30 to 60 second highlight reels for student athletes who want scholarships.</p>
+        <p>I defined the product, the target user (American football and soccer players in Mexico) and a monthly subscription model, then pitched it in my entrepreneurship course.</p>
+      </div>
+    </div>
+
+    <div class="proj">
+      <div><h3>Griyo</h3><p class="role">Team consulting project, team of 5.</p></div>
+      <div>
+        <p>Course project for Griyo, a clothing brand that worked with our class as partner company. We proposed a pop-up store, a 24/7 chat, AI sizing and moving manufacturing to Mexico.</p>
+        <p>I presented the Solution and Validation sections of the final pitch.</p>
+      </div>
+    </div>
+
+    <div class="proj">
+      <div><h3>Lista para Brillar</h3><p class="role">Social service, team of 4.</p></div>
+      <div>
+        <p>A job-profile website for women who complete the workshops of Haz Tus Manos Brillar A.C., to help them find work. Our proposal was the one selected during the Social Service induction week.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>About</h2>
+    <div class="cols">
+      <div>
+        <h3>Education</h3>
+        <p>Bachelor's degree in Finance at Tecnológico de Monterrey, taught in English. 2026 to present.</p>
+        <p>This semester: statistics, the economic and legal business environment, market-based innovation and entrepreneurship.</p>
+      </div>
+      <div>
+        <h3>Skills</h3>
+        <p>Spanish is my native language and my English is advanced.</p>
+        <p>I work with Excel, PowerPoint, Canva and Shopify, and I use Claude for research, writing, data work and web prototypes.</p>
+        <p>Outside school I follow American football and sports statistics.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Javier Ureña González. Zapopan, Jalisco, Mexico.</p>
+  <p><a href="mailto:javier.glz0912@gmail.com">javier.glz0912@gmail.com</a></p>
+</footer>
+</body>
+</html>
